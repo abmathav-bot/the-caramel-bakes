@@ -43,7 +43,13 @@ function CakeCard({ cake }) {
   return (
     <article className="cake-card">
       <div className="cake-card__image" style={{ background: cake.gradient }}>
-        <img className="cake-card__img" src={cake.image} alt={cake.name} />
+        <img
+          className="cake-card__img"
+          src={cake.image}
+          alt={cake.name}
+          loading="lazy"
+          decoding="async"
+        />
         <button
           type="button"
           className={`cake-card__like${liked ? ' is-liked' : ''}`}

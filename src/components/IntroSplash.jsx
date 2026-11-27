@@ -6,7 +6,7 @@ import './IntroSplash.css'
 const HOLD_MS = 900
 const DOCK_MS = 750
 
-function IntroSplash({ onFinish }) {
+function IntroSplash({ onFinish, onPreloadNext }) {
   const [phase, setPhase] = useState('video')
   const videoRef = useRef(null)
 
@@ -27,7 +27,7 @@ function IntroSplash({ onFinish }) {
       video.play().catch(() => {})
       video.addEventListener('ended', toFreeze)
     }
-    const fallback = setTimeout(toFreeze, 7500)
+    const fallback = setTimeout(toFreeze, 5500)
 
     return () => {
       video?.removeEventListener('ended', toFreeze)
@@ -37,9 +37,10 @@ function IntroSplash({ onFinish }) {
 
   useEffect(() => {
     if (phase !== 'freeze') return undefined
+    onPreloadNext?.()
     const t = setTimeout(() => setPhase('dock'), HOLD_MS)
     return () => clearTimeout(t)
-  }, [phase])
+  }, [phase, onPreloadNext])
 
   useEffect(() => {
     if (phase !== 'dock') return undefined

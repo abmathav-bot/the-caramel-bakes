@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react'
 import cakeVideo from '../assets/cakee.mp4'
 import { CakeIcon, CheckCircleIcon } from './Icons'
 import './DreamCakeBanner.css'
@@ -5,8 +6,41 @@ import './DreamCakeBanner.css'
 const CHECKLIST = ['Custom Design', 'Choice of Flavours', 'Premium Ingredients', 'Made Fresh']
 
 function DreamCakeBanner() {
+  const sectionRef = useRef(null)
+  const videoRef = useRef(null)
+  const [shouldLoad, setShouldLoad] = useState(false)
+
+  useEffect(() => {
+    const section = sectionRef.current
+    if (!section || !('IntersectionObserver' in window)) {
+      setShouldLoad(true)
+      return undefined
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setShouldLoad(true)
+          videoRef.current?.play().catch(() => {})
+        } else {
+          videoRef.current?.pause()
+        }
+      },
+      { rootMargin: '250px 0px' },
+    )
+
+    observer.observe(section)
+    return () => observer.disconnect()
+  }, [])
+
+  useEffect(() => {
+    if (shouldLoad) {
+      videoRef.current?.play().catch(() => {})
+    }
+  }, [shouldLoad])
+
   return (
-    <section className="dream-cake" id="custom-cakes">
+    <section ref={sectionRef} className="dream-cake" id="custom-cakes">
       <div className="dream-cake__text">
         <h2 className="dream-cake__title">
           Bake Your
@@ -20,8 +54,10 @@ function DreamCakeBanner() {
 
       <div className="dream-cake__visual">
         <video
+          ref={videoRef}
           className="dream-cake__video"
-          src={cakeVideo}
+          src={shouldLoad ? cakeVideo : undefined}
+          preload="none"
           autoPlay
           muted
           loop

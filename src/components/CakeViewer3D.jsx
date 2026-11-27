@@ -1,6 +1,6 @@
-import { Suspense, useRef, useState, useEffect, useMemo } from 'react'
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
-import { useGLTF, useProgress, Html, Environment, ContactShadows, Center } from '@react-three/drei'
+import { useGLTF, useProgress, Environment, ContactShadows, Center } from '@react-three/drei'
 import { Box3, Vector3 } from 'three'
 import { CakeIcon, CakeSliceIcon, RingIcon } from './Icons'
 import './CakeViewer3D.css'
@@ -9,9 +9,9 @@ import './CakeViewer3D.css'
 const MODELS = [
   // `hide` = node names to strip (the birthday GLB ships with a huge wooden table + plate;
   // the cake itself is nested under BASE, so only the two mesh nodes are removed)
-  { id: 'birthday', label: 'Birthday', Icon: CakeIcon,      file: '/birthday_cake.glb', hide: ['BASE_Mat_0', 'BASE_PLATE_tex_0'] },
-  { id: 'cake',     label: 'Cake',     Icon: CakeSliceIcon, file: '/cake.glb' },
-  { id: 'wedding',  label: 'Wedding',  Icon: RingIcon,      file: '/wedding_cake_-_traditional.glb' },
+  { id: 'birthday', label: 'Birthday', Icon: CakeIcon, file: '/birthday_cake.glb', hide: ['BASE_Mat_0', 'BASE_PLATE_tex_0'] },
+  { id: 'cake', label: 'Cake', Icon: CakeSliceIcon, file: '/cake.glb' },
+  { id: 'wedding', label: 'Wedding', Icon: RingIcon, file: '/wedding_cake_-_traditional.glb' },
 ]
 
 /* Every model is scaled so its largest dimension equals this (world units) */
@@ -21,19 +21,18 @@ const TARGET_SIZE = 2.6
 const SLIDE_OFFSET = 5.2
 const SLIDE_DURATION = 0.65
 
-/* Preload all models upfront */
-MODELS.forEach(m => useGLTF.preload(m.file))
+/* ── Centered HTML loading overlay (no Three.js Html portal overhead) ── */
+function LoadingOverlay() {
+  const { active, progress } = useProgress()
+  if (!active) return null
 
-/* ── Loading overlay ─────────────────────────────── */
-function Loader() {
-  const { progress } = useProgress()
   return (
-    <Html center>
+    <div className="cake3d__loader-overlay" aria-live="polite">
       <div className="cake3d__loader">
         <div className="cake3d__loader-ring" />
         <span>{Math.round(progress)}%</span>
       </div>
-    </Html>
+    </div>
   )
 }
 
@@ -41,13 +40,13 @@ function Loader() {
 function Spinner({ children, speed = 0.45 }) {
   const ref = useRef()
   useFrame((_, delta) => {
-    if (ref.current) ref.current.rotation.y += delta * speed
+    if (ref.current) ref.current.rotation.y += Math.min(delta, 0.05) * speed
   })
   return <group ref={ref}>{children}</group>
 }
 
 /* ── GLB model ───────────────────────────────────── */
-function GlbModel({ file, hide = [] }) {
+function GlbModel({ file, hide = [], onReady }) {
   const { scene } = useGLTF(file)
 
   const { model, scale } = useMemo(() => {
@@ -68,6 +67,10 @@ function GlbModel({ file, hide = [] }) {
     return { model: clone, scale: maxDim > 0 ? TARGET_SIZE / maxDim : 1 }
   }, [scene, hide])
 
+  useEffect(() => {
+    onReady?.()
+  }, [onReady])
+
   return (
     <Center>
       <Spinner>
@@ -80,16 +83,26 @@ function GlbModel({ file, hide = [] }) {
 }
 
 /* ── Slide wrapper: enters from right, exits to left ── */
-function SlideSlot({ isActive, children }) {
-  const [initialActive] = useState(isActive)
+function SlideSlot({ index, isActive, startCentered = false, onExited, file, hide }) {
+  const [initialX] = useState(() => (startCentered ? 0 : SLIDE_OFFSET))
   const groupRef = useRef()
   const wasActive = useRef(isActive)
+  const ready = useRef(startCentered)
   const anim = useRef({
     active: false,
-    from: isActive ? 0 : SLIDE_OFFSET,
-    to: isActive ? 0 : SLIDE_OFFSET,
+    from: initialX,
+    to: 0,
     elapsed: 0,
   })
+
+  const handleReady = useCallback(() => {
+    if (ready.current) return
+    ready.current = true
+    if (wasActive.current) {
+      if (groupRef.current) groupRef.current.position.x = SLIDE_OFFSET
+      anim.current = { active: true, from: SLIDE_OFFSET, to: 0, elapsed: 0 }
+    }
+  }, [])
 
   useEffect(() => {
     if (isActive === wasActive.current) return
@@ -97,17 +110,16 @@ function SlideSlot({ isActive, children }) {
 
     const currentX = groupRef.current ? groupRef.current.position.x : 0
     if (isActive) {
-      // Enter from the right side
-      if (groupRef.current) {
-        groupRef.current.position.x = SLIDE_OFFSET
-        groupRef.current.visible = true
+      if (ready.current) {
+        if (groupRef.current) groupRef.current.position.x = SLIDE_OFFSET
+        anim.current = { active: true, from: SLIDE_OFFSET, to: 0, elapsed: 0 }
       }
-      anim.current = { active: true, from: SLIDE_OFFSET, to: 0, elapsed: 0 }
-    } else {
-      // Exit to the left side
+    } else if (ready.current) {
       anim.current = { active: true, from: currentX, to: -SLIDE_OFFSET, elapsed: 0 }
+    } else {
+      onExited?.(index)
     }
-  }, [isActive])
+  }, [isActive, index, onExited])
 
   useFrame((_, delta) => {
     const group = groupRef.current
@@ -122,18 +134,16 @@ function SlideSlot({ isActive, children }) {
     if (t >= 1) {
       anim.current.active = false
       if (!wasActive.current) {
-        group.visible = false
+        onExited?.(index)
       }
     }
   })
 
   return (
-    <group
-      ref={groupRef}
-      position={[initialActive ? 0 : SLIDE_OFFSET, 0, 0]}
-      visible={initialActive}
-    >
-      {children}
+    <group ref={groupRef} position={[initialX, 0, 0]}>
+      <Suspense fallback={null}>
+        <GlbModel file={file} hide={hide} onReady={handleReady} />
+      </Suspense>
     </group>
   )
 }
@@ -141,52 +151,122 @@ function SlideSlot({ isActive, children }) {
 /* ── Main component ──────────────────────────────── */
 export default function CakeViewer3D() {
   const [active, setActive] = useState(0)
+  const [exitingIndices, setExitingIndices] = useState([])
+  const [hasInteracted, setHasInteracted] = useState(false)
+  const preloadedFiles = useRef(new Set([MODELS[0].file]))
+
+  const preloadModel = useCallback((file) => {
+    if (!file || preloadedFiles.current.has(file)) return
+    preloadedFiles.current.add(file)
+    useGLTF.preload(file)
+  }, [])
+
+  const selectModel = useCallback((nextIndex) => {
+    setHasInteracted(true)
+    setActive((prev) => {
+      if (prev === nextIndex) return prev
+      setExitingIndices((list) => {
+        const withoutNext = list.filter((idx) => idx !== nextIndex)
+        return withoutNext.includes(prev) ? withoutNext : [...withoutNext, prev]
+      })
+      return nextIndex
+    })
+  }, [])
+
+  const handleExited = useCallback((index) => {
+    setExitingIndices((list) => list.filter((idx) => idx !== index))
+  }, [])
 
   /* Auto-switch every 15 seconds (resets on manual selection) */
   useEffect(() => {
     const timer = setTimeout(() => {
-      setActive(prev => (prev + 1) % MODELS.length)
+      selectModel((active + 1) % MODELS.length)
     }, 15000)
     return () => clearTimeout(timer)
-  }, [active])
+  }, [active, selectModel])
+
+  /* Idle-preload only the next model in queue rather than all 38 MB at startup */
+  useEffect(() => {
+    const nextFile = MODELS[(active + 1) % MODELS.length].file
+    if (preloadedFiles.current.has(nextFile)) return undefined
+
+    let idleId = null
+    const timer = setTimeout(() => {
+      if ('requestIdleCallback' in window) {
+        idleId = window.requestIdleCallback(() => preloadModel(nextFile), { timeout: 3000 })
+      } else {
+        preloadModel(nextFile)
+      }
+    }, 4500)
+
+    return () => {
+      clearTimeout(timer)
+      if (idleId !== null && 'cancelIdleCallback' in window) {
+        window.cancelIdleCallback(idleId)
+      }
+    }
+  }, [active, preloadModel])
+
+  /* Render only the active model plus any model currently sliding out */
+  const mountedIndices = useMemo(() => {
+    const indices = new Set(exitingIndices)
+    indices.add(active)
+    return Array.from(indices)
+  }, [active, exitingIndices])
 
   return (
     <div className="cake3d">
       <div className="cake3d__canvas-wrap">
         <Canvas
           camera={{ position: [0, 1.1, 5], fov: 42 }}
-          shadows
-          gl={{ antialias: true, alpha: true }}
+          dpr={[1, 1.5]}
+          gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
           style={{ background: 'transparent' }}
         >
-          <ambientLight intensity={0.7} />
-          <directionalLight position={[5, 8, 5]} intensity={1.5} castShadow />
+          <ambientLight intensity={0.75} />
+          <directionalLight position={[5, 8, 5]} intensity={1.5} />
           <pointLight position={[-4, 2, -4]} intensity={0.7} color="#f3c97a" />
 
-          <Suspense fallback={<Loader />}>
-            {MODELS.map((m, i) => (
-              <SlideSlot key={m.id} isActive={active === i}>
-                <GlbModel file={m.file} hide={m.hide} />
-              </SlideSlot>
-            ))}
+          {mountedIndices.map((idx) => {
+            const m = MODELS[idx]
+            return (
+              <SlideSlot
+                key={m.id}
+                index={idx}
+                isActive={idx === active}
+                startCentered={!hasInteracted && idx === 0}
+                onExited={handleExited}
+                file={m.file}
+                hide={m.hide}
+              />
+            )
+          })}
+
+          <Suspense fallback={null}>
             <ContactShadows
               position={[0, -1.6, 0]}
               opacity={0.3}
               scale={6}
               blur={2.5}
+              resolution={256}
+              smooth={false}
+              frames={50}
             />
-            <Environment preset="city" />
+            <Environment preset="city" resolution={128} />
           </Suspense>
         </Canvas>
+        <LoadingOverlay />
       </div>
 
       {/* Model tabs */}
       <div className="cake3d__tabs">
-        {MODELS.map(({ id, label, Icon }, i) => (
+        {MODELS.map(({ id, label, Icon, file }, i) => (
           <button
             key={id}
             className={`cake3d__tab${active === i ? ' is-active' : ''}`}
-            onClick={() => setActive(i)}
+            onMouseEnter={() => preloadModel(file)}
+            onFocus={() => preloadModel(file)}
+            onClick={() => selectModel(i)}
           >
             <Icon size={16} />
             <span>{label}</span>

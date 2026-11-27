@@ -16,3 +16,17 @@
   display: flex;
   flex-direction: column;
 }
+
+.page__loading {
+  padding: 64px 20px;
+  text-align: center;
+  font-family: var(--heading);
+  font-size: 20px;
+  color: var(--gold-dark);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bg-video {
+    display: none;
+  }
+}

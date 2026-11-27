@@ -1,6 +1,8 @@
+import { lazy, Suspense } from 'react'
 import './Hero.css'
-import CakeViewer3D from './CakeViewer3D'
 import { BookOpenIcon, CakeIcon, GiftIcon, HeartIcon, PartyIcon, RingIcon } from './Icons'
+
+const CakeViewer3D = lazy(() => import('./CakeViewer3D'))
 
 const FEATURES = [
   { Icon: CakeIcon, label: 'Birthday' },
@@ -9,7 +11,7 @@ const FEATURES = [
   { Icon: GiftIcon, label: '& More' },
 ]
 
-function Hero({ onSeeMenu }) {
+function Hero({ onSeeMenu, load3D = true }) {
   return (
     <section className="hero" id="home">
       <div className="hero__content">
@@ -62,7 +64,21 @@ function Hero({ onSeeMenu }) {
       </div>
 
       <div className="hero__visual">
-        <CakeViewer3D />
+        {load3D ? (
+          <Suspense
+            fallback={
+              <div className="hero__viewer-fallback" aria-label="Loading 3D cake viewer">
+                <div className="hero__viewer-ring" />
+              </div>
+            }
+          >
+            <CakeViewer3D />
+          </Suspense>
+        ) : (
+          <div className="hero__viewer-fallback" aria-hidden="true">
+            <div className="hero__viewer-ring" />
+          </div>
+        )}
       </div>
     </section>
   )

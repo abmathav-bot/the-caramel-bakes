@@ -250,7 +250,13 @@ function MenuPage({ onBackHome }) {
               <article className="cake-card" key={item.id}>
                 <div className="cake-card__image" style={{ background: item.gradient }}>
                   {item.image ? (
-                    <img className="cake-card__img" src={item.image} alt={item.name} />
+                    <img
+                      className="cake-card__img"
+                      src={item.image}
+                      alt={item.name}
+                      loading="lazy"
+                      decoding="async"
+                    />
                   ) : (
                     <span className="cake-card__emoji">
                       <ItemIcon size={54} />
