@@ -1,0 +1,105 @@
+.dream-cake {
+  margin: 0 40px 48px;
+  background: linear-gradient(120deg, #fdf0d8 0%, #fdf9f0 60%);
+  border-radius: 28px;
+  padding: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  flex-wrap: wrap;
+}
+
+.dream-cake__text {
+  flex: 1 1 220px;
+}
+
+.dream-cake__title {
+  font-size: 34px;
+  line-height: 1.2;
+}
+
+.dream-cake__title span {
+  font-style: italic;
+  color: var(--gold-dark);
+}
+
+.dream-cake__desc {
+  margin-top: 14px;
+  font-size: 15px;
+  max-width: 260px;
+}
+
+.dream-cake__visual {
+  flex: 1 1 320px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.dream-cake__video {
+  width: 100%;
+  max-width: 420px;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  display: block;
+  mix-blend-mode: multiply;
+}
+
+.dream-cake__info {
+  flex: 1 1 320px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 18px;
+}
+
+.dream-cake__checklist {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-h);
+  justify-content: flex-end;
+}
+
+.dream-cake__checklist li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dream-cake__check {
+  font-size: 14px;
+}
+
+.dream-cake__divider {
+  width: 1px;
+  height: 18px;
+  background: var(--border);
+}
+
+.dream-cake__cta {
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  .dream-cake {
+    margin: 0 20px 40px;
+    padding: 28px;
+    justify-content: center;
+    text-align: center;
+  }
+  .dream-cake__info {
+    align-items: center;
+  }
+  .dream-cake__checklist {
+    justify-content: center;
+  }
+  .dream-cake__desc {
+    max-width: none;
+  }
+}

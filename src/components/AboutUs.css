@@ -1,0 +1,213 @@
+.about {
+  padding: 16px 40px 64px;
+}
+
+.about__container {
+  background:
+    linear-gradient(135deg, rgba(36, 18, 8, 0.56) 0%, rgba(28, 14, 6, 0.72) 100%),
+    url('../assets/about-wood-bg.jpg') center / cover no-repeat;
+  border: 1px solid rgba(201, 151, 63, 0.45);
+  border-radius: 28px;
+  padding: 48px;
+  box-shadow: var(--shadow);
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: 44px;
+  align-items: center;
+}
+
+.about__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 3px;
+  color: #f3c85c;
+  margin-bottom: 14px;
+}
+
+.about__rule {
+  width: 26px;
+  height: 1.5px;
+  background: #f3c85c;
+  display: inline-block;
+}
+
+.about__title {
+  font-size: 36px;
+  line-height: 1.2;
+  margin-bottom: 20px;
+  color: #fffaf3;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+
+.about__title span {
+  font-style: italic;
+  color: #f3c85c;
+}
+
+.about__lead,
+.about__body {
+  font-size: 15px;
+  line-height: 1.7;
+  color: #f5e6d0;
+}
+
+.about__lead {
+  margin-bottom: 14px;
+}
+
+.about__lead strong {
+  color: #fffaf3;
+  font-weight: 600;
+}
+
+.about__body {
+  margin-bottom: 22px;
+}
+
+.about__tagline {
+  margin: 0;
+  padding: 14px 18px;
+  border-left: 3px solid #f3c85c;
+  background: rgba(24, 11, 4, 0.52);
+  border-radius: 0 12px 12px 0;
+  font-family: var(--heading);
+  font-style: italic;
+  font-size: 15px;
+  line-height: 1.55;
+  color: #fdf4e3;
+}
+
+.about__highlights {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
+}
+
+.about__card {
+  background: rgba(255, 250, 243, 0.94);
+  backdrop-filter: blur(4px);
+  border: 1px solid rgba(240, 227, 207, 0.85);
+  border-radius: 20px;
+  padding: 22px 20px;
+  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+}
+
+.about__card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow);
+  border-color: var(--accent-border);
+}
+
+.about__card-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #fdf0d8 0%, #f6dfab 100%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  margin-bottom: 14px;
+}
+
+.about__card-title {
+  font-size: 17px;
+  margin-bottom: 6px;
+  color: var(--text-h);
+}
+
+.about__card-desc {
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--text);
+}
+
+@media (max-width: 900px) {
+  .about {
+    padding: 8px 20px 48px;
+  }
+
+  .about__container {
+    grid-template-columns: 1fr;
+    padding: 32px 24px;
+    gap: 32px;
+  }
+
+  .about__title {
+    font-size: 28px;
+  }
+}
+
+@media (max-width: 520px) {
+  .about {
+    padding: 6px 14px 36px;
+  }
+
+  .about__container {
+    padding: 20px 16px;
+    border-radius: 20px;
+    gap: 20px;
+  }
+
+  .about__eyebrow {
+    font-size: 10px;
+    letter-spacing: 2.2px;
+    margin-bottom: 8px;
+  }
+
+  .about__title {
+    font-size: 22px;
+    margin-bottom: 12px;
+  }
+
+  .about__lead,
+  .about__body {
+    font-size: 13px;
+    line-height: 1.55;
+  }
+
+  .about__lead {
+    margin-bottom: 10px;
+  }
+
+  .about__body {
+    margin-bottom: 14px;
+  }
+
+  .about__tagline {
+    padding: 10px 12px;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  .about__highlights {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .about__card {
+    padding: 12px;
+    border-radius: 14px;
+  }
+
+  .about__card-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    font-size: 16px;
+    margin-bottom: 8px;
+  }
+
+  .about__card-title {
+    font-size: 13.5px;
+    margin-bottom: 4px;
+  }
+
+  .about__card-desc {
+    font-size: 11.5px;
+    line-height: 1.4;
+  }
+}

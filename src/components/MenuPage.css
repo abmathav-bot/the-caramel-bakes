@@ -1,0 +1,177 @@
+.menu-page {
+  padding: 20px 0 64px;
+}
+
+.menu-page__header {
+  padding: 8px 40px 28px;
+  text-align: center;
+  position: relative;
+}
+
+.menu-page__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border);
+  background: #fff;
+  color: var(--text-h);
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 18px;
+  transition: background 0.2s, border-color 0.2s, transform 0.2s;
+}
+
+.menu-page__back:hover {
+  background: var(--cream);
+  border-color: var(--accent-border);
+  transform: translateY(-1px);
+}
+
+.menu-page__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 3px;
+  color: var(--gold-dark);
+  margin-bottom: 10px;
+}
+
+.menu-page__rule {
+  width: 26px;
+  height: 1.5px;
+  background: var(--gold);
+  display: inline-block;
+}
+
+.menu-page__title {
+  font-size: 40px;
+  line-height: 1.2;
+  margin-bottom: 10px;
+}
+
+.menu-page__title span {
+  font-style: italic;
+  color: var(--gold-dark);
+}
+
+.menu-page__subtitle {
+  font-size: 15px;
+  color: var(--text);
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+.menu-page__section {
+  padding: 0 40px;
+}
+
+.menu-page__category-title {
+  font-size: 26px;
+  font-style: italic;
+  margin-bottom: 22px;
+  color: var(--text-h);
+}
+
+.menu-page__grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+}
+
+@media (max-width: 900px) {
+  .menu-page__header {
+    padding: 8px 20px 22px;
+  }
+
+  .menu-page__title {
+    font-size: 30px;
+  }
+
+  .menu-page__section {
+    padding: 0 20px;
+  }
+
+  .menu-page__grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 520px) {
+  .menu-page {
+    padding: 12px 0 40px;
+  }
+
+  .menu-page__header {
+    padding: 4px 14px 18px;
+  }
+
+  .menu-page__title {
+    font-size: 26px;
+  }
+
+  .menu-page__subtitle {
+    font-size: 13.5px;
+  }
+
+  .menu-page__section {
+    padding: 0 14px;
+  }
+
+  .menu-page__category-title {
+    font-size: 20px;
+    margin-bottom: 14px;
+  }
+
+  .menu-page__grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .menu-page .cake-card {
+    padding: 10px;
+    border-radius: 14px;
+  }
+
+  .menu-page .cake-card__image {
+    border-radius: 10px;
+    margin-bottom: 10px;
+    padding: 8px;
+  }
+
+  .menu-page .cake-card__emoji {
+    font-size: 42px;
+  }
+
+  .menu-page .cake-card__like {
+    width: 26px;
+    height: 26px;
+    top: 6px;
+    right: 6px;
+    font-size: 12px;
+  }
+
+  .menu-page .cake-card__name {
+    font-size: 14px;
+    min-height: 36px;
+    margin-bottom: 4px;
+  }
+
+  .menu-page .cake-card__price {
+    font-size: 15px;
+    margin-bottom: 10px;
+  }
+
+  .menu-page .cake-card__price span {
+    font-size: 11px;
+  }
+
+  .menu-page .cake-card__order {
+    padding: 8px 10px;
+    font-size: 12px;
+    gap: 5px;
+  }
+}
